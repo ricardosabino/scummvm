@@ -214,7 +214,7 @@ void PlayModeSetup() {
 	// placement configurations
 	Point16 massWeightIndicator = Point16(531, 265);
 
-	if (g_vm->getGameId() == GID_FTA2) {
+	if (g_vm->isFTA2()) {
 		// activate the indiv mode character mass and weight indicator
 		MassWeightIndicator = new CMassWeightIndicator(indivControls, massWeightIndicator);
 

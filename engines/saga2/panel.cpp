@@ -775,7 +775,7 @@ void gToolBase::handleMouse(Common::Event &event, uint32 time) {
 	if (lockUINest > 0)
 		return;
 
-	if (g_vm->getGameId() == GID_DINO && _curMouseState.right) {
+	if (g_vm->isDino() && _curMouseState.right) {
 		cycleCursor();
 		return;
 	}

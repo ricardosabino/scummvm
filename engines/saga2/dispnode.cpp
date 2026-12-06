@@ -165,7 +165,7 @@ void DisplayNodeList::draw() {
 	if (objectSet == nullptr)
 		error("Object sprites have been dumped!\n");
 
-	if (g_vm->getGameId() == GID_FTA2) {
+	if (g_vm->isFTA2()) {
 		spellSet = spellSprites;
 		if (spellSet == nullptr)
 			error("Spell sprites have been dumped!\n");
@@ -342,9 +342,9 @@ void DisplayNode::updateObject(const int32 deltaTime) {
 //-----------------------------------------------------------------------
 //	Draw sprites for normal objects
 void DisplayNode::drawObject() {
-	const int maxSpriteWidth = (g_vm->getGameId() == GID_FTA2) ? 32 : 320;
-	const int maxSpriteHeight = (g_vm->getGameId() == GID_FTA2) ? 120 : 320;
-	const int maxSpriteBaseLine = (g_vm->getGameId() == GID_FTA2) ? 16 : 50;
+	const int maxSpriteWidth = (g_vm->isFTA2()) ? 32 : 320;
+	const int maxSpriteHeight = (g_vm->isFTA2()) ? 120 : 320;
+	const int maxSpriteBaseLine = (g_vm->isFTA2()) ? 16 : 50;
 
 	ColorTable      mainColors,             // colors for object
 	                leftColors,             // colors for left-hand object

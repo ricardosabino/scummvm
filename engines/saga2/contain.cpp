@@ -1647,7 +1647,7 @@ ContainerNode *OpenMindContainer(PlayerActorID player, int16 open, int16 type) {
  * ===================================================================== */
 
 void initContainers() {
-	if (g_vm->getGameId() == GID_DINO) {
+	if (g_vm->isDino()) {
 		warning("TODO: initContainers() for Dino");
 		return;
 	}
@@ -1761,7 +1761,7 @@ void cleanupContainerNodes() {
 
 void updateContainerWindows() {
 	// TODO: updateContainerWindows() for Dino
-	if (g_vm->getGameId() == GID_DINO)
+	if (g_vm->isDino())
 		return;
 
 	g_vm->_cnm->doDeferredActions();

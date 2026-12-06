@@ -182,7 +182,7 @@ void DecoratedWindow::setDecorations(
 
 	_decorations = new WindowDecoration[_numDecorations];
 
-	if (g_vm->getGameId() == GID_DINO) {
+	if (g_vm->isDino()) {
 		warning("TODO: setDecorations() for Dino");
 		return;
 	}

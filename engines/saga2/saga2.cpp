@@ -174,7 +174,7 @@ Common::Error Saga2Engine::run() {
 
 	readConfig();
 
-	if (getGameId() == GID_FTA2)
+	if (isFTA2())
 		loadExeResources();
 	// TODO: Load EXE resources for Dino
 

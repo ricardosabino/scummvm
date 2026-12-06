@@ -743,7 +743,7 @@ void TileModeHandleTask() {
 	if (frameAlarm.check()
 	        &&  tileLockFlag == 0) {
 
-		if (g_vm->getGameId() == GID_FTA2)
+		if (g_vm->isFTA2())
 			CheckCombat();
 
 		updateCalendar();
@@ -751,7 +751,7 @@ void TileModeHandleTask() {
 		// update the text status line
 		StatusLine->experationCheck();
 
-		if (g_vm->getGameId() == GID_FTA2)
+		if (g_vm->isFTA2())
 			doBackgroundSimulation();
 
 		// do an alarm check for container views

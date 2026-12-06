@@ -321,7 +321,7 @@ void displayUpdate() {
 		elapsed += (gameTime - lastGameTime);
 		lastGameTime = gameTime;
 
-		if (g_vm->getGameId() == GID_FTA2) {
+		if (g_vm->isFTA2()) {
 			debugC(1, kDebugEventLoop, "EventLoop: Interface indicator updates");
 			updateIndicators();
 		}
@@ -588,7 +588,7 @@ bool openResources() {
 		case GAME_SOUNDFILE:
 			res = openResource(soundResFile, desc->fileName);
 			// Dinotopia contains both sound and voices in the same file
-			if (g_vm->getGameId() == GID_DINO)
+			if (g_vm->isDino())
 				res = openResource(voiceResFile, desc->fileName);
 			break;
 		case GAME_IMAGEFILE:

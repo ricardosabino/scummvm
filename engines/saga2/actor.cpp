@@ -3369,7 +3369,7 @@ int16 GetRandomBetween(int start, int end) {
 
 void updateActorStates() {
 	// TODO: updateActorStates() for Dino
-	if (g_vm->getGameId() == GID_DINO)
+	if (g_vm->isDino())
 		return;
 
 	if (g_vm->_act->_actorStatesPaused) return;
@@ -3466,7 +3466,7 @@ void initActors() {
 
 	delete stream;
 
-	if (g_vm->getGameId() == GID_DINO) {
+	if (g_vm->isDino()) {
 		warning("TODO: initActors() for Dino");
 		return;
 	}

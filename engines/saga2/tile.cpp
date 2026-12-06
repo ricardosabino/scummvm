@@ -4297,7 +4297,7 @@ extern void testSprites();
 
 void updateMainDisplay() {
 	// TODO: updateMainDisplay() for Dino
-	if (g_vm->getGameId() == GID_DINO)
+	if (g_vm->isDino())
 		return;
 
 	static TilePoint lastViewLoc = TilePoint(0, 0, 0);
