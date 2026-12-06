@@ -588,7 +588,7 @@ bool openResources() {
 		case GAME_SOUNDFILE:
 			res = openResource(soundResFile, desc->fileName);
 			// Dinotopia contains both sound and voices in the same file
-			if (g_vm->isDino())
+			if (res && g_vm->isDino())
 				res = openResource(voiceResFile, desc->fileName);
 			break;
 		case GAME_IMAGEFILE:
