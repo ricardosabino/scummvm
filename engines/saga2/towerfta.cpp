@@ -432,8 +432,7 @@ TERMINATOR(termObjectSoundFX) {
 // ------------------------------------------------------------------------
 
 INITIALIZER(initObjectPrototypes) {
-	if (g_vm->isFTA2())
-		initPrototypes();
+	initPrototypes();
 	return true;
 }
 

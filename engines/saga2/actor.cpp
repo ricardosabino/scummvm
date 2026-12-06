@@ -3447,7 +3447,7 @@ void initActors() {
 	int i, resourceActorCount;
 	Common::Array<ResourceActor> resourceActorList;
 	Common::SeekableReadStream *stream;
-	const int resourceActorSize = 91; // size of the packed struct
+	const int resourceActorSize = ResourceActor::resourceSize();
 
 	resourceActorCount = listRes->size(kActorListID)
 	                     / resourceActorSize;
@@ -3465,11 +3465,6 @@ void initActors() {
 	}
 
 	delete stream;
-
-	if (g_vm->isDino()) {
-		warning("TODO: initActors() for Dino");
-		return;
-	}
 
 	for (i = 0; i < resourceActorCount; i++) {
 		//  Initialize the actors with the resource data

@@ -2495,9 +2495,38 @@ extern int enchantmentProto;
 //-------------------------------------------------------------------
 //	Load and construct object and actor prototype arrays
 
+// Dinotopia numbers its prototype classes differently. Classes with no
+// equivalent fall back to plain inventory items.
+// TODO: class 9 is a hot spot (an invisible, non-gettable script trigger)
+// and class 24 the worm puzzle pieces; both need their own prototypes.
+static int16 mapDinoProtoClass(int16 dinoClass) {
+	switch (dinoClass) {
+	case 2:  return protoClassBookDoc;
+	case 3:  return protoClassBottle;
+	case 4:  return protoClassEnchantment;
+	case 5:  return protoClassFood;
+	case 6:  return protoClassIdea;
+	case 7:  return protoClassIdeaContainer;
+	case 10: return protoClassKey;
+	case 12: return protoClassMap;
+	case 13: return protoClassMemory;
+	case 14: return protoClassMemoryContainer;
+	case 17: return protoClassPhysContainer;
+	case 19: return protoClassPsych;
+	case 20: return protoClassPsychContainer;
+	case 21: return protoClassScrollDoc;
+	case 22: return protoClassSkill;
+	case 23: return protoClassSkillContainer;
+	case 25: return protoClassTool;
+	default: return protoClassInventory;
+	}
+}
+
 void initPrototypes() {
 	const int resourceObjProtoSize = 52;
-	const int resourceActProtoSize = 86;
+	const int resourceActProtoExtSize = 34;
+	// Dinotopia actor prototypes have no actor extension
+	const int resourceActProtoSize = resourceObjProtoSize + (g_vm->isDino() ? 0 : resourceActProtoExtSize);
 	uint count = 0;
 	Common::SeekableReadStream *stream;
 	Common::String s;
@@ -2541,7 +2570,9 @@ void initPrototypes() {
 
 		ro.load(stream);
 
-		switch (ro.classType) {
+		int16 classType = g_vm->isDino() ? mapDinoProtoClass(ro.classType) : ro.classType;
+
+		switch (classType) {
 		case protoClassInventory:
 			pr = new InventoryProto(ro);
 			break;
@@ -2618,7 +2649,9 @@ void initPrototypes() {
 
 		case protoClassSkill:
 			pr = new SkillProto(ro);
-			initializeSkill((SkillProto *) pr, ((SkillProto *) pr)->getSpellID());
+			// Dinotopia skills have no FTA2 spell book entry
+			if (g_vm->isFTA2())
+				initializeSkill((SkillProto *) pr, ((SkillProto *) pr)->getSpellID());
 			//initializeSkill(i,((SkillProto *) pr)->getSpellID());
 			break;
 
@@ -2682,7 +2715,7 @@ void initPrototypes() {
 
 	for (int i = 0; i < actorProtoCount; i++) {
 		ResourceActorPrototype  ra;
-		ra.load(stream);
+		ra.load(stream, !g_vm->isDino());
 
 		ActorProto *pr = new ActorProto(ra);
 		g_vm->_actorProtos.push_back(pr);
@@ -2915,6 +2948,23 @@ void cleanupWorlds() {
 //	Initialize the Objects list
 
 ResourceGameObject::ResourceGameObject(Common::SeekableReadStream *stream) {
+	if (g_vm->isDino()) {
+		// Dinotopia stores the in-memory layout: 32-bit prototype index and
+		// sibling/child links, which are rebuilt at load time.
+		protoIndex = (int16)stream->readSint32LE();
+		location.u = stream->readSint16LE();
+		location.v = stream->readSint16LE();
+		location.z = stream->readSint16LE();
+		nameIndex = stream->readUint16LE();
+		parentID = stream->readUint16LE();
+		stream->skip(4);
+		script = stream->readUint16LE();
+		objectFlags = stream->readUint16LE();
+		hitPoints = stream->readByte();
+		misc = stream->readByte();
+		return;
+	}
+
 	protoIndex = stream->readSint16LE();
 	location.u = stream->readSint16LE();
 	location.v = stream->readSint16LE();
@@ -2927,11 +2977,15 @@ ResourceGameObject::ResourceGameObject(Common::SeekableReadStream *stream) {
 	misc = stream->readUint16LE();
 }
 
+int ResourceGameObject::resourceSize() {
+	return g_vm->isDino() ? kDinoResourceSize : kFTA2ResourceSize;
+}
+
 void initObjects() {
 	int16 i, resourceObjectCount;
 	Common::Array<ResourceGameObject> resourceObjectList;
 	Common::SeekableReadStream *stream;
-	const int resourceGameObjSize = 19;
+	const int resourceGameObjSize = ResourceGameObject::resourceSize();
 
 	//  Initialize the limbo counts
 	objectLimboCount = 0;
@@ -2961,11 +3015,6 @@ void initObjects() {
 	}
 
 	delete stream;
-
-	if (g_vm->isDino()) {
-		warning("TODO: initObjects() for Dino");
-		return;
-	}
 
 	for (i = 0; i < resourceObjectCount; i++) {
 		GameObject  *obj = &objectList[i];
@@ -3005,6 +3054,12 @@ void initObjects() {
 
 		//  Objects which are inside other objects need to have their
 		//  Z-coords initially forced to be 1 so that stacking works OK.
+		// Dinotopia's object 8, a storage chest, lists itself as its parent
+		if (obj->_data.parentID == i) {
+			debugC(1, kDebugLoading, "Object %d is its own parent, moving it to limbo", i);
+			obj->_data.parentID = Nothing;
+		}
+
 		if (!isWorld(obj->_data.parentID)) obj->_data.location.z = 1;
 
 		parent = GameObject::objectAddress(obj->_data.parentID);

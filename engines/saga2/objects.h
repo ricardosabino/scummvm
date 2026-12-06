@@ -71,6 +71,13 @@ struct ResourceGameObject {
 	uint16          misc;
 
 	ResourceGameObject(Common::SeekableReadStream *stream);
+
+	enum {
+		kFTA2ResourceSize = 19,
+		kDinoResourceSize = 24
+	};
+
+	static int resourceSize();
 };
 
 //  Base class of all objects
