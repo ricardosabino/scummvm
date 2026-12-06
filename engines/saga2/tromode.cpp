@@ -225,7 +225,7 @@ static void playAVideo(const char *fileName, int x, int y) { //, int16 from, int
 // intro video(s)
 
 static void doIntro() {
-	if (g_vm->getGameId() == GID_FTA2) {
+	if (g_vm->isFTA2()) {
 		playAVideo(INTRO_VID1, 0, 0);
 		abortFlag = false;
 		playAVideo(INTRO_VID2, 0, 0);

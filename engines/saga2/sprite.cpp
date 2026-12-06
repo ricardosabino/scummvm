@@ -829,7 +829,7 @@ void initSprites() {
 	delete stream;
 	assert(objectSprites);
 
-	if (g_vm->getGameId() == GID_FTA2) {
+	if (g_vm->isFTA2()) {
 		// intagible object sprites
 		stream = loadResourceToStream(spriteRes, mentalSpriteID, "mental sprites");
 		mentalSprites = new SpriteSet(stream);

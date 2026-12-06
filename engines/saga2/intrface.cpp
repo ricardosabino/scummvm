@@ -1510,7 +1510,7 @@ void unloadImageRes(void **images, int16 numRes) {
 
 // defined for setup off all button based user controls
 void SetupUserControls() {
-	if (g_vm->getGameId() == GID_DINO) {
+	if (g_vm->isDino()) {
 		warning("TODO: SetupUserControls() for Dino");
 		return;
 	}
@@ -2007,7 +2007,7 @@ void updateBrotherArmor(uint16 brotherID) {
 
 void updateAllUserControls() {
 	if (displayEnabled()) {
-		if (g_vm->_userControlsSetup && g_vm->getGameId() == GID_FTA2) {
+		if (g_vm->_userControlsSetup && g_vm->isFTA2()) {
 			uint16      centerBrotherID = getCenterActorPlayerID(),
 			            brotherID;
 

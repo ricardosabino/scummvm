@@ -208,7 +208,7 @@ INITIALIZER(initResourceHandles) {
 	listRes = objResFile->newContext(MKTAG('L', 'I', 'S', 'T'), "list resources");
 	if (!listRes->_valid)
 		return false;
-	if (g_vm->getGameId() == GID_FTA2) {
+	if (g_vm->isFTA2()) {
 		// Only FTA2 has resource imports
 		Common::SeekableReadStream *stream = loadResourceToStream(listRes, MKTAG('I', 'M', 'P', 'O'), "res imports");
 
@@ -394,7 +394,7 @@ TERMINATOR(termActorSprites) {
 // ------------------------------------------------------------------------
 
 INITIALIZER(initWeaponData) {
-	if (g_vm->getGameId() == GID_FTA2)
+	if (g_vm->isFTA2())
 		initWeapons();
 	return true;
 }
@@ -407,7 +407,7 @@ TERMINATOR(termWeaponData) {
 // ------------------------------------------------------------------------
 
 INITIALIZER(initSpellData) {
-	if (g_vm->getGameId() == GID_FTA2)
+	if (g_vm->isFTA2())
 		initMagic();
 	return true;
 }
@@ -420,7 +420,7 @@ TERMINATOR(termSpellData) {
 // ------------------------------------------------------------------------
 
 INITIALIZER(initObjectSoundFX) {
-	if (g_vm->getGameId() == GID_FTA2)
+	if (g_vm->isFTA2())
 		initObjectSoundFXTable();
 	return true;
 }
@@ -432,7 +432,7 @@ TERMINATOR(termObjectSoundFX) {
 // ------------------------------------------------------------------------
 
 INITIALIZER(initObjectPrototypes) {
-	if (g_vm->getGameId() == GID_FTA2)
+	if (g_vm->isFTA2())
 		initPrototypes();
 	return true;
 }

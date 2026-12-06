@@ -42,7 +42,7 @@ void initLoadMode() {
 }
 
 void updateLoadMode() {
-	if (g_vm->getGameId() == GID_DINO)
+	if (g_vm->isDino())
 		return;	// TODO: Load EXE resources for Dino
 
 	if (inLoadMode) {

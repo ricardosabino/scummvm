@@ -116,7 +116,7 @@ void startAudio() {
 
 	g_vm->_audio->initAudioInterface(musicRes);
 
-	if (g_vm->getGameId() == GID_FTA2) {
+	if (g_vm->isFTA2()) {
 		// kludgy in memory click sounds
 		g_vm->_audio->_clickSizes[0] = 0;
 		g_vm->_audio->_clickSizes[1] = soundRes->size(MKTAG('C', 'L', 'K', 1));

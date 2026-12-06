@@ -2962,7 +2962,7 @@ void initObjects() {
 
 	delete stream;
 
-	if (g_vm->getGameId() == GID_DINO) {
+	if (g_vm->isDino()) {
 		warning("TODO: initObjects() for Dino");
 		return;
 	}
@@ -3303,7 +3303,7 @@ void ActiveRegion::update() {
 
 void updateActiveRegions() {
 	// TODO: updateActiveRegions() for Dino
-	if (g_vm->getGameId() == GID_DINO)
+	if (g_vm->isDino())
 		return;
 
 	for (int16 i = 0; i < kPlayerActors; i++)
@@ -3321,7 +3321,7 @@ ActiveRegion *getActiveRegion(PlayerActorID id) {
 //	Initialize the state of the active regions
 
 void initActiveRegions() {
-	if (g_vm->getGameId() == GID_DINO) {
+	if (g_vm->isDino()) {
 		warning("TODO: initActiveRegions() for Dino");
 		return;
 	}
@@ -4543,7 +4543,7 @@ bool                backgroundSimulationPaused;
 
 void doBackgroundSimulation() {
 	// TODO: doBackgroundSimulation() for Dino
-	if (g_vm->getGameId() == GID_DINO)
+	if (g_vm->isDino())
 		return;
 
 	if (backgroundSimulationPaused) return;

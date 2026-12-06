@@ -897,7 +897,7 @@ struct PlayerActorArchive {
 //	Initialize the player list
 
 void initPlayerActors() {
-	if (g_vm->getGameId() == GID_DINO) {
+	if (g_vm->isDino()) {
 		warning("TODO: initPlayerActors() for Dino");
 		return;
 	}
@@ -1048,7 +1048,7 @@ struct CenterActorArchive {
 //	Initialize the center actor ID and view object ID
 
 void initCenterActor() {
-	if (g_vm->getGameId() == GID_DINO) {
+	if (g_vm->isDino()) {
 		warning("TODO: initCenterActor() for Dino");
 		return;
 	}
