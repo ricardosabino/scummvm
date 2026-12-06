@@ -1064,12 +1064,22 @@ bool Thread::interpret() {
 			break;
 		case kOpDiv:
 			D_OP(kOpDiv);
-			w = (stack[1] /  stack[0]);
+			if (stack[0] == 0) {
+				warning("Script division by zero");
+				w = 0;
+			} else {
+				w = (stack[1] /  stack[0]);
+			}
 			*++stack = w;
 			break;
 		case kOpMod:
 			D_OP(kOpMod);
-			w = (stack[1] %  stack[0]);
+			if (stack[0] == 0) {
+				warning("Script modulo by zero");
+				w = 0;
+			} else {
+				w = (stack[1] %  stack[0]);
+			}
 			*++stack = w;
 			break;
 		case kOpEq:
