@@ -63,6 +63,7 @@ static const SAGA2GameDescription gameDescriptions[] = {
 				{"scripts.hrs",	 GAME_SCRIPTFILE,					"d405841a249a365cf92fc65dd52fb953", 164181},
 				{"dinosnd.hrs",  GAME_SOUNDFILE,					"dcf4ade416614b8a64f99dacfd3bd071", 199163997},
 				{"dinoimag.hrs", GAME_IMAGEFILE,					"d24d80676f7afcfaca0b61c95056044f", 42342931},
+				{"dino.exe",     GAME_EXECUTABLE,					"fbae90b10c7086740d3c167a34ae8d5c", 1415871},
 				AD_LISTEND
 			},
 			Common::EN_ANY,

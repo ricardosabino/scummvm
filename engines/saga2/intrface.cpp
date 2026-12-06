@@ -51,7 +51,6 @@ extern gPanelList           *playControls;
 extern const uint32         imageGroupID;
 extern gPanelList           *tileControls;
 extern BackWindow           *mainWindow;
-extern uint8                fixedColors[16];
 
 
 /* ===================================================================== *
