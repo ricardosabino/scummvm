@@ -1852,8 +1852,8 @@ void setIndivBtns(uint16 brotherID) {    // top = 0, mid = 1, bot = 2
 	setEnchantmentDisplay();
 
 	// point the read containers to the correct brother
-	if (brotherID >= kPlayerActors)
-		brotherID = kPlayerActors - 1;
+	if (brotherID >= g_vm->getPlayerActorCount())
+		brotherID = g_vm->getPlayerActorCount() - 1;
 
 	indivCviewTop->setContainer(GameObject::objectAddress(ActorBaseID + brotherID));
 	indivCviewTop->ghost(TrioCviews[brotherID]->isGhosted());
@@ -2178,7 +2178,7 @@ void toggleAgression(PlayerActorID bro, bool all) {
 	int16   wasAggressive = isAggressive(bro);
 
 	if (all) {
-		for (int i = 0; i < kPlayerActors; i++)
+		for (int i = 0; i < g_vm->getPlayerActorCount(); i++)
 			setAggression(i, !wasAggressive);
 	} else setAggression(bro, !wasAggressive);
 }
@@ -2260,7 +2260,7 @@ APPFUNC(cmdCenter) {
 
 	if (ev.eventType == kEventNewValue) {
 		if (rightButtonState())
-			setCenterBrother((transBroID + 1) % kPlayerActors);
+			setCenterBrother((transBroID + 1) % g_vm->getPlayerActorCount());
 		else setCenterBrother(transBroID);
 	}
 	if (ev.eventType == kEventMouseMove) {
@@ -2279,7 +2279,7 @@ void toggleBanding(PlayerActorID bro, bool all) {
 	int16   wasBanded = isBanded(bro);
 
 	if (all) {
-		for (int i = 0; i < kPlayerActors; i++)
+		for (int i = 0; i < g_vm->getPlayerActorCount(); i++)
 			setBanded(i, !wasBanded);
 	} else setBanded(bro, !wasBanded);
 }

@@ -3357,11 +3357,7 @@ void ActiveRegion::update() {
 //	Iterate through the active regions, updating each
 
 void updateActiveRegions() {
-	// TODO: updateActiveRegions() for Dino
-	if (g_vm->isDino())
-		return;
-
-	for (int16 i = 0; i < kPlayerActors; i++)
+	for (int16 i = 0; i < g_vm->getPlayerActorCount(); i++)
 		g_vm->_activeRegionList[i].update();
 }
 
@@ -3376,17 +3372,12 @@ ActiveRegion *getActiveRegion(PlayerActorID id) {
 //	Initialize the state of the active regions
 
 void initActiveRegions() {
-	if (g_vm->isDino()) {
-		warning("TODO: initActiveRegions() for Dino");
-		return;
-	}
-
 	static PlayerActorID    playerIDArray[kPlayerActors] =
 	{ FTA_JULIAN, FTA_PHILIP, FTA_KEVIN };
 
 	int16   i;
 
-	for (i = 0; i < kPlayerActors; i++) {
+	for (i = 0; i < g_vm->getPlayerActorCount(); i++) {
 		ActiveRegion    *reg = &g_vm->_activeRegionList[i];
 		ObjectID        actorID = getPlayerActorAddress(playerIDArray[i])->getActorID();
 
@@ -3403,7 +3394,7 @@ void saveActiveRegions(Common::OutSaveFile *outS) {
 
 	outS->write("AREG", 4);
 	CHUNK_BEGIN;
-	for (int i = 0; i < kPlayerActors; ++i) {
+	for (int i = 0; i < g_vm->getPlayerActorCount(); ++i) {
 		debugC(3, kDebugSaveload, "Saving Active Region %d", i);
 		g_vm->_activeRegionList[i].write(out);
 	}
@@ -3413,7 +3404,7 @@ void saveActiveRegions(Common::OutSaveFile *outS) {
 void loadActiveRegions(Common::InSaveFile *in) {
 	debugC(2, kDebugSaveload, "Loading ActiveRegions");
 
-	for (int i = 0; i < kPlayerActors; ++i) {
+	for (int i = 0; i < g_vm->getPlayerActorCount(); ++i) {
 		debugC(3, kDebugSaveload, "Loading Active Region %d", i);
 		g_vm->_activeRegionList[i].read(in);
 	}
@@ -3895,7 +3886,7 @@ bool ActiveRegionObjectIterator::nextActiveRegion() {
 	TilePoint           currentRegionSize;
 
 	do {
-		if (++_activeRegionIndex >= kPlayerActors)
+		if (++_activeRegionIndex >= g_vm->getPlayerActorCount())
 			return false;
 
 		int16               prevRegionIndex;
@@ -4075,7 +4066,7 @@ ObjectID ActiveRegionObjectIterator::first(GameObject **obj) {
 
 ObjectID ActiveRegionObjectIterator::next(GameObject **obj) {
 	assert(_activeRegionIndex >= 0);
-	assert(_activeRegionIndex < kPlayerActors);
+	assert(_activeRegionIndex < g_vm->getPlayerActorCount());
 
 	ObjectID        currentObjectID;
 
@@ -4464,7 +4455,7 @@ void readyContainerSetup() {
 
 	indivReadyNode = CreateReadyContainerNode(0);
 
-	for (i = 0; i < kNumViews && i < kPlayerActors ; i++) {
+	for (i = 0; i < kNumViews && i < g_vm->getPlayerActorCount() ; i++) {
 		g_vm->_playerList[i]->_readyNode = CreateReadyContainerNode(i);
 
 		TrioCviews[i] = new ReadyContainerView(
@@ -4525,7 +4516,7 @@ void cleanupReadyContainers() {
 		unloadImageRes(backImages, numReadyContRes);
 	}
 
-	for (int16 i = 0; i < kNumViews && i < kPlayerActors ; i++) {
+	for (int16 i = 0; i < kNumViews && i < g_vm->getPlayerActorCount() ; i++) {
 		delete TrioCviews[i];
 		TrioCviews[i] = nullptr;
 

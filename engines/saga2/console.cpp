@@ -99,7 +99,7 @@ bool Console::cmdGodmode(int argc, const char **argv) {
 	if (argc != 2)
 		debugPrintf("Usage: %s\n <1/0>\n", argv[0]);
 	else {
-		for (ObjectID id = ActorBaseID; id < ActorBaseID + kPlayerActors; ++id) {
+		for (ObjectID id = ActorBaseID; id < ActorBaseID + g_vm->getPlayerActorCount(); ++id) {
 			Actor *a = (Actor *)GameObject::objectAddress(id);
 			a->_godmode = atoi(argv[1]);
 		}
@@ -302,7 +302,7 @@ bool Console::cmdTeleportPartyHere(int argc, const char **argv) {
 	else {
 		TilePoint loc = getCenterActor()->getLocation();
 
-		for (ObjectID id = ActorBaseID; id < ActorBaseID + kPlayerActors; ++id) {
+		for (ObjectID id = ActorBaseID; id < ActorBaseID + g_vm->getPlayerActorCount(); ++id) {
 			Actor *p = (Actor *)GameObject::objectAddress(id);
 			p->setLocation(loc);
 		}
@@ -391,7 +391,7 @@ bool Console::cmdGotoPlace(int argc, const char **argv) {
 		int du = u - a->getLocation().u;
 		int dv = v - a->getLocation().v;
 
-		for (ObjectID id = ActorBaseID; id < ActorBaseID + kPlayerActors; ++id) {
+		for (ObjectID id = ActorBaseID; id < ActorBaseID + g_vm->getPlayerActorCount(); ++id) {
 			Actor *p = (Actor *)GameObject::objectAddress(id);
 			TilePoint curLoc = p->getLocation();
 			p->setLocation(TilePoint(curLoc.u + du, curLoc.v + dv, 8));
@@ -471,7 +471,7 @@ bool Console::cmdInvisibility(int argc, const char **argv) {
 		debugPrintf("Usage: %s <1/0>\n", argv[0]);
 	else {
 		bool inv = atoi(argv[1]);
-		for (ObjectID id = ActorBaseID; id < ActorBaseID + kPlayerActors; ++id) {
+		for (ObjectID id = ActorBaseID; id < ActorBaseID + g_vm->getPlayerActorCount(); ++id) {
 			Actor *p = (Actor *)GameObject::objectAddress(id);
 			if (inv)
 				p->setEffect(kActorInvisible, true);

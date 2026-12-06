@@ -332,7 +332,7 @@ bool AutoMap::pointerHit(gPanelMessage &msg) {
 			int du = pt.u - a->getLocation().u;
 			int dv = pt.v - a->getLocation().v;
 
-			for (ObjectID pid = ActorBaseID; pid < ActorBaseID + kPlayerActors; ++pid) {
+			for (ObjectID pid = ActorBaseID; pid < ActorBaseID + g_vm->getPlayerActorCount(); ++pid) {
 				Actor *p = (Actor *)GameObject::objectAddress(pid);
 				TilePoint curLoc = p->getLocation();
 				p->setLocation(TilePoint(curLoc.u + du, curLoc.v + dv, 8));
