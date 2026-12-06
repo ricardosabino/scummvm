@@ -64,10 +64,17 @@ extern uint8        *ColorMapRanges;
 
 //  Remap table for colors which are not remapped.
 
-const uint8 fixedColors[] = {
+static const uint8 fta2FixedColors[] = {
 	0, 10, 12, 14, 16, 18, 21, 24,
 	101, 104, 130, 132, 197, 199, 228, 230
 };
+
+static const uint8 dinoFixedColors[] = {
+	0, 1, 3, 5, 7, 9, 12, 15,
+	92, 95, 121, 123, 188, 190, 219, 221
+};
+
+static_assert(sizeof(dinoFixedColors) == sizeof(fta2FixedColors), "Fixed color tables differ in size");
 
 SpriteSet           *objectSprites,    // object sprites
                     *mentalSprites,   // intangible object sprites
@@ -536,8 +543,9 @@ void buildColorTable(
 	uint32           *src,
 	                 *dst;
 
-	memcpy(colorTable, fixedColors, sizeof fixedColors);
-	dst = (uint32 *)(colorTable + sizeof fixedColors);
+	const uint8 *fixedColors = g_vm->isDino() ? dinoFixedColors : fta2FixedColors;
+	memcpy(colorTable, fixedColors, sizeof fta2FixedColors);
+	dst = (uint32 *)(colorTable + sizeof fta2FixedColors);
 
 	while (numOptions--) {
 		src = (uint32 *)&ColorMapRanges[*colorOptions * 8];

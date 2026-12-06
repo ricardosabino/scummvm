@@ -174,9 +174,7 @@ Common::Error Saga2Engine::run() {
 
 	readConfig();
 
-	if (isFTA2())
-		loadExeResources();
-	// TODO: Load EXE resources for Dino
+	loadExeResources();
 
 	main_saga2();
 
@@ -336,7 +334,11 @@ struct dataChunks {
 	uint8 **ptr;
 	uint32 offset;
 	uint32 size;
-} chunks[] = {
+};
+
+// Fonts have size 0. Chunks with offset 0 are not in the executable and
+// are allocated empty (transparent cursors).
+static const dataChunks fta2Chunks[] = {
 	{ (uint8 **)&Onyx10Font,	0x004F7258, 0 },
 	{ (uint8 **)&Plate18Font,	0x004F7EE0, 0 },
 	{ (uint8 **)&Helv11Font,	0x004F9F30, 0 },
@@ -363,25 +365,82 @@ struct dataChunks {
 	{ nullptr,						0,			0 }
 };
 
+// Addresses in DINO.EXE's data object. Dinotopia has no loading screen and
+// no FTA2 page/center-actor cursors, and its ThinFix8 and Script10 fonts are
+// substituted with Helv11 and Onyx10.
+static const dataChunks dinoChunks[] = {
+	{ (uint8 **)&Onyx10Font,	0x00105370, 0 },
+	{ (uint8 **)&Plate18Font,	0x0010A0D0, 0 },
+	{ (uint8 **)&Helv11Font,	0x00104590, 0 },
+	{ (uint8 **)&Amber13Font,	0x00108B20, 0 },
+	{ (uint8 **)&ThinFix8Font,	0x00104590, 0 },
+	{ (uint8 **)&Script10Font,	0x00105370, 0 },
+	{ &ColorMapRanges,			0x00102C00, 1584 },
+	{ &closeBx1ImageData,		0x00100B38, 144 },
+	{ &closeBx2ImageData,		0x00100BC8, 144 },
+	{ &usePtrImageData,			0x00100C58, 225 },
+	{ &xPointerImageData,		0x00100D3C, 225 },
+	{ &arrowImageData,			0x00100E20, 187 },
+	{ &grabPtrImageData,		0x00100EDC, 208 },
+	{ &attakPtrImageData,		0x00100FAC, 529 },
+	{ &centerActorIndicatorImageData, 0, 96 },
+	{ &pgUpImageData,			0, 256 },
+	{ &pgDownImageData,			0, 256 },
+	{ &pgLeftImageData,			0, 256 },
+	{ &pgRightImageData,		0, 256 },
+	{ &autoWalkImageData,		0, 228 },
+	{ &gaugeImageData,			0, 241 },
+	{ nullptr,						0,			0 }
+};
+
+struct ExeInfo {
+	const char *altFileName;
+	int32 offsetDelta; // added to an address to get a file offset
+	const dataChunks *chunks;
+};
+
+static const ExeInfo fta2Exe = { "win/fta2win.exe", 0xF4990 - 0x4F6D90, fta2Chunks };
+static const ExeInfo dinoExe = { nullptr, 0x490A4, dinoChunks };
+
+static const dataChunks *loadedChunks = nullptr;
+
 void Saga2Engine::loadExeResources() {
-	Common::File exe;
-	const uint32 offset = 0x4F6D90 - 0xF4990;
+	const ExeInfo &info = isDino() ? dinoExe : fta2Exe;
 
-	if (!(exe.open("win/fta2win.exe") || exe.open("fta2win.exe")))
-		error("FTA2WIN.EXE file is missing");
-
-	if (exe.size() != 1093120)
-		error("Incorrect FTA2WIN.EXE file size. Expected is 1093120");
-
-	for (int i = 0; chunks[i].ptr; i++) {
-		if (chunks[i].size == 0) { // Font
-			loadFont(exe, (gFont *)chunks[i].ptr, chunks[i].offset - offset);
-		} else {
-			*chunks[i].ptr = (uint8 *)malloc(chunks[i].size);
-			exe.seek(chunks[i].offset - offset);
-			exe.read(*chunks[i].ptr, chunks[i].size);
+	const ADGameFileDescription *exeDesc = nullptr;
+	for (const ADGameFileDescription *desc = getFilesDescriptions(); desc->fileName; desc++) {
+		if (desc->fileType == GAME_EXECUTABLE) {
+			exeDesc = desc;
+			break;
 		}
 	}
+
+	// The data addresses below are only known for the detected executables
+	if (!exeDesc)
+		error("This version of the game is not supported yet: its executable is unknown");
+
+	Common::File exe;
+	if (!(exe.open(exeDesc->fileName) || (info.altFileName && exe.open(info.altFileName))))
+		error("%s file is missing", exeDesc->fileName);
+
+	if (exe.size() != exeDesc->fileSize)
+		error("Incorrect %s file size. Expected is %u", exeDesc->fileName, (uint)exeDesc->fileSize);
+
+	for (int i = 0; info.chunks[i].ptr; i++) {
+		const dataChunks &chunk = info.chunks[i];
+
+		if (chunk.size == 0) { // Font
+			loadFont(exe, (gFont *)chunk.ptr, chunk.offset + info.offsetDelta);
+		} else if (chunk.offset == 0) {
+			*chunk.ptr = (uint8 *)calloc(chunk.size, 1);
+		} else {
+			*chunk.ptr = (uint8 *)malloc(chunk.size);
+			exe.seek(chunk.offset + info.offsetDelta);
+			exe.read(*chunk.ptr, chunk.size);
+		}
+	}
+
+	loadedChunks = info.chunks;
 
 	initCursors();
 
@@ -389,11 +448,19 @@ void Saga2Engine::loadExeResources() {
 }
 
 void Saga2Engine::freeExeResources() {
-	for (int i = 0; chunks[i].ptr; i++)
-		if (chunks[i].size == 0) // Font
-			free(((gFont *)chunks[i].ptr)->fontdata);
-		else
-			free(*chunks[i].ptr);
+	if (!loadedChunks)
+		return;
+
+	for (int i = 0; loadedChunks[i].ptr; i++) {
+		if (loadedChunks[i].size == 0) { // Font
+			free(((gFont *)loadedChunks[i].ptr)->fontdata);
+		} else {
+			free(*loadedChunks[i].ptr);
+			*loadedChunks[i].ptr = nullptr;
+		}
+	}
+
+	loadedChunks = nullptr;
 
 	freeCursors();
 }

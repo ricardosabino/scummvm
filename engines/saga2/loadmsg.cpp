@@ -42,8 +42,9 @@ void initLoadMode() {
 }
 
 void updateLoadMode() {
+	// Dinotopia has no loading screen
 	if (g_vm->isDino())
-		return;	// TODO: Load EXE resources for Dino
+		return;
 
 	if (inLoadMode) {
 		byte normalPalette[768];
