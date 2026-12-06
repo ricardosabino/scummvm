@@ -543,7 +543,7 @@ PlayerActorID getCenterActorPlayerID() {
 void setCenterActor(PlayerActorID newCenter) {
 	extern void setEnchantmentDisplay();
 
-	assert(newCenter < kPlayerActors);
+	assert(newCenter < g_vm->getPlayerActorCount());
 
 	Actor                       *a = g_vm->_playerList[newCenter]->getActor();
 	PlayerActorIterator         iter;
@@ -616,7 +616,7 @@ TilePoint centerActorCoords() {
 //	Set or clear a player's aggressive state
 
 void setAggression(PlayerActorID player, bool aggression) {
-	assert(player >= 0 && player < kPlayerActors);
+	assert(player >= 0 && player < g_vm->getPlayerActorCount());
 
 	Actor       *a = g_vm->_playerList[player]->getActor();
 
@@ -639,7 +639,7 @@ void setAggression(PlayerActorID player, bool aggression) {
 //	Determine if player actor is in an aggressive state
 
 bool isAggressive(PlayerActorID player) {
-	assert(player >= 0 && player < kPlayerActors);
+	assert(player >= 0 && player < g_vm->getPlayerActorCount());
 	return g_vm->_playerList[player]->isAggressive();
 }
 
@@ -651,7 +651,7 @@ void autoAdjustAggression() {
 	PlayerActorID       i;
 
 	//  Iterate through all player actors
-	for (i = 0; i < kPlayerActors; i++) {
+	for (i = 0; i < g_vm->getPlayerActorCount(); i++) {
 		if (i == centerActor || isBanded(i)) {
 			bool            enemiesPresent = false;
 			Actor           *actor = g_vm->_playerList[i]->getActor();
@@ -691,7 +691,7 @@ void autoAdjustAggression() {
 //	Set a player actor's banding
 
 void setBanded(PlayerActorID player, bool banded) {
-	assert(player >= 0 && player < kPlayerActors);
+	assert(player >= 0 && player < g_vm->getPlayerActorCount());
 
 	if (g_vm->_playerList[player]->getActor()->isDead()) return;
 
@@ -709,7 +709,7 @@ void setBanded(PlayerActorID player, bool banded) {
 //	Determine if a player actor is banded
 
 bool isBanded(PlayerActorID player) {
-	assert(player >= 0 && player < kPlayerActors);
+	assert(player >= 0 && player < g_vm->getPlayerActorCount());
 	return g_vm->_playerList[player]->isBanded();
 }
 
@@ -779,7 +779,7 @@ bool actorIDToPlayerID(ObjectID id, PlayerActorID &result) {
 }
 
 void handlePlayerActorDeath(PlayerActorID id) {
-	assert(id >= 0 && id < kPlayerActors);
+	assert(id >= 0 && id < g_vm->getPlayerActorCount());
 
 	if (getCenterActor()->isDead()) {
 		PlayerActor                 *newCenter;
@@ -870,7 +870,7 @@ void handleEndOfCombat() {
 	PlayerActorID       i;
 
 	//  Iterate through all player actors
-	for (i = 0; i < kPlayerActors; i++)
+	for (i = 0; i < g_vm->getPlayerActorCount(); i++)
 		g_vm->_playerList[i]->resetAttackNotification();
 }
 
@@ -897,16 +897,11 @@ struct PlayerActorArchive {
 //	Initialize the player list
 
 void initPlayerActors() {
-	if (g_vm->isDino()) {
-		warning("TODO: initPlayerActors() for Dino");
-		return;
-	}
+	// Julian, Philip and Kevin in FTA2; Nathan in Dinotopia
+	for (int i = 0; i < g_vm->getPlayerActorCount(); i++)
+		g_vm->_playerList.push_back(new PlayerActor(ActorBaseID + i));
 
-	g_vm->_playerList.push_back(new PlayerActor(ActorBaseID + 0)); // Julian
-	g_vm->_playerList.push_back(new PlayerActor(ActorBaseID + 1)); // Philip
-	g_vm->_playerList.push_back(new PlayerActor(ActorBaseID + 2)); // Kevin
-
-	for (int i = 0; i < kPlayerActors; i++) {
+	for (int i = 0; i < g_vm->getPlayerActorCount(); i++) {
 		PlayerActor     *p = g_vm->_playerList[i];
 		Actor           *a = p->getActor();
 		ActorProto      *proto = (ActorProto *)a->proto();
@@ -938,7 +933,8 @@ void initPlayerActors() {
 		setBanded(i, true);
 	}
 
-	readyContainerSetup();
+	if (g_vm->isFTA2())
+		readyContainerSetup();
 }
 
 void savePlayerActors(Common::OutSaveFile *outS) {
@@ -946,7 +942,7 @@ void savePlayerActors(Common::OutSaveFile *outS) {
 
 	outS->write("PLYR", 4);
 	CHUNK_BEGIN;
-	for (int i = 0; i < kPlayerActors; i++) {
+	for (int i = 0; i < g_vm->getPlayerActorCount(); i++) {
 		debugC(3, kDebugSaveload, "Saving PlayerActor %d", i);
 
 		PlayerActor *p = g_vm->_playerList[i];
@@ -987,7 +983,7 @@ void savePlayerActors(Common::OutSaveFile *outS) {
 void loadPlayerActors(Common::InSaveFile *in) {
 	debugC(2, kDebugSaveload, "Loading PlayerActors");
 
-	for (int i = 0; i < kPlayerActors; i++) {
+	for (int i = 0; i < g_vm->getPlayerActorCount(); i++) {
 		debugC(3, kDebugSaveload, "Loading PlayerActor %d", i);
 
 		PlayerActor *p = g_vm->_playerList[i];
@@ -1048,16 +1044,12 @@ struct CenterActorArchive {
 //	Initialize the center actor ID and view object ID
 
 void initCenterActor() {
-	if (g_vm->isDino()) {
-		warning("TODO: initCenterActor() for Dino");
-		return;
-	}
-
 	centerActor = FTA_JULIAN;
 	viewCenterObject = g_vm->_playerList[centerActor]->getActorID();
 
 	// clear the last center actor's button state
-	updateBrotherRadioButtons(FTA_JULIAN);
+	if (g_vm->isFTA2())
+		updateBrotherRadioButtons(FTA_JULIAN);
 }
 
 void saveCenterActor(Common::OutSaveFile *outS) {
@@ -1094,7 +1086,7 @@ PlayerActor *PlayerActorIterator::first() {
 }
 
 PlayerActor *PlayerActorIterator::next() {
-	return (_index < kPlayerActors) ? g_vm->_playerList[_index++] : NULL;
+	return (_index < g_vm->getPlayerActorCount()) ? g_vm->_playerList[_index++] : NULL;
 }
 
 //-----------------------------------------------------------------------
@@ -1106,18 +1098,18 @@ PlayerActor *LivingPlayerActorIterator::first() {
 }
 
 PlayerActor *LivingPlayerActorIterator::next() {
-	if (_index >= kPlayerActors)
+	if (_index >= g_vm->getPlayerActorCount())
 		return nullptr;
 
 	Actor *a = g_vm->_playerList[_index]->getActor();
 
 	while (a == nullptr || a->isDead()) {
-		if (++_index >= kPlayerActors)
+		if (++_index >= g_vm->getPlayerActorCount())
 			break;
 		a = g_vm->_playerList[_index]->getActor();
 	}
 
-	return (_index < kPlayerActors) ? g_vm->_playerList[_index++] : nullptr;
+	return (_index < g_vm->getPlayerActorCount()) ? g_vm->_playerList[_index++] : nullptr;
 }
 
 } // end of namespace Saga2

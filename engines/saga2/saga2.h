@@ -116,6 +116,8 @@ public:
 	int getGameId() const;
 	bool isDino() const { return getGameId() == GID_DINO; }
 	bool isFTA2() const { return getGameId() == GID_FTA2; }
+	// Dinotopia has a single protagonist
+	int16 getPlayerActorCount() const { return isDino() ? 1 : kPlayerActors; }
 	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override { return true; }
 	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override { return true; }
 	Common::Error loadGameStream(Common::SeekableReadStream *stream) override;

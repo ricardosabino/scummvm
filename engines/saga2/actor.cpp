@@ -1423,7 +1423,7 @@ Actor *Actor::newActor(
 		int16       i;
 
 		//  Search actor list for first scavangable actor
-		for (i = kPlayerActors; i < kActorCount; i++) {
+		for (i = g_vm->getPlayerActorCount(); i < kActorCount; i++) {
 			a = g_vm->_act->_actorList[i];
 
 			if ((a->_flags & kAFTemporary)
@@ -3484,9 +3484,8 @@ void initActors() {
 		g_vm->_act->_actorList.push_back(a);
 	}
 
-	g_vm->_act->_actorList[0]->_disposition = kDispositionPlayer + 0;
-	g_vm->_act->_actorList[1]->_disposition = kDispositionPlayer + 1;
-	g_vm->_act->_actorList[2]->_disposition = kDispositionPlayer + 2;
+	for (i = 0; i < g_vm->getPlayerActorCount(); i++)
+		g_vm->_act->_actorList[i]->_disposition = kDispositionPlayer + i;
 }
 
 void saveActors(Common::OutSaveFile *outS) {
