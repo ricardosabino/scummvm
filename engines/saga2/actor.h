@@ -271,9 +271,10 @@ struct ResourceActorPrototype {
 	ResourceObjectPrototype         proto;  //  Standard prototype data
 	ResourceActorProtoExtension     ext;    //  Extended actor data
 
-	void load(Common::SeekableReadStream *stream) {
+	void load(Common::SeekableReadStream *stream, bool hasExtension = true) {
 		proto.load(stream);
-		ext.load(stream);
+		if (hasExtension)
+			ext.load(stream);
 	}
 };
 
@@ -579,6 +580,11 @@ struct ResourceActor : public ResourceGameObject {
 	uint8           reserved[18];
 
 	ResourceActor(Common::SeekableReadStream *stream);
+
+	// Actor fields that follow the object base in the packed resource
+	enum { kTailSize = 72 };
+
+	static int resourceSize() { return ResourceGameObject::resourceSize() + kTailSize; }
 };
 
 class Actor : public GameObject {
