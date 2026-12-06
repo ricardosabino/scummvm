@@ -4296,10 +4296,6 @@ bool underSameRoof(GameObject *obj1, GameObject *obj2) {
 extern void testSprites();
 
 void updateMainDisplay() {
-	// TODO: updateMainDisplay() for Dino
-	if (g_vm->isDino())
-		return;
-
 	static TilePoint lastViewLoc = TilePoint(0, 0, 0);
 
 	int32           deltaTime = gameTime - lastUpdateTime;
