@@ -118,6 +118,30 @@ static const SAGA2GameDescription gameDescriptions[] = {
 		},
 		GID_FTA2
 	},
+
+	// Faery Tale Adventure II: Halls of the Dead - English CD version, installed
+	// with the executable named FTA2.EXE (same file as FTA2WIN.EXE)
+	{
+		{
+			"fta2",
+			"",
+			{
+				{"ftadata.hrs",	 GAME_RESOURCEFILE,					"6dc3cbed8df2ddd9f060a7dba4d33ef8", 15042},
+				{"fta.hrs",	     GAME_OBJRESOURCEFILE,				"c34a5ee5f1a14a87712a35c4a209a033", 213376},
+				{"scripts.hrs",	 GAME_SCRIPTFILE,					"95f33928f6c4f02ee04d2ec5c3314c30", 1041948},
+				{"ftasound.hrs", GAME_SOUNDFILE,					"ce930cb38922e6a03461f55d51b4e165", 12403350},
+				{"ftaimage.hrs", GAME_IMAGEFILE,					"09bb003733b20f924e2e373d2ddcd394", 21127397},
+				{"ftavoice.hrs", GAME_VOICEFILE,					nullptr, AD_NO_SIZE },
+				{"fta2.exe",     GAME_EXECUTABLE,					"9a94854fef932483754a8f929caa0dba", 1093120},
+				AD_LISTEND
+			},
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_NO_FLAGS,
+			GUIO1(GUIO_NOASPECT)
+		},
+		GID_FTA2
+	},
 	{ AD_TABLE_END_MARKER, 0 }
 };
 } // End of namespace Saga2
